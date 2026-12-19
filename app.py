@@ -3,6 +3,7 @@ import html
 import json
 from pathlib import Path
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -10,7 +11,10 @@ from engine import SEVERITY_RANK, compare, evaluate
 
 st.set_page_config(page_title="Contradiction Hunter", page_icon="🔎", layout="wide")
 
-CASE = json.loads((Path(__file__).parent / "data" / "sample_case.json").read_text())
+CASES = {}
+for _p in sorted((Path(__file__).parent / "data").glob("sample_case*.json")):
+    _c = json.loads(_p.read_text())
+    CASES[_c["title"]] = _c
 SEV_COLOR = {"HIGH": "#c0392b", "MEDIUM": "#d68910", "LOW": "#2e86c1"}
 
 st.title("🔎 Contradiction Hunter")
@@ -31,6 +35,7 @@ with st.sidebar:
                            help="Show findings at or above this level.")
 
 if mode == "Sample case":
+    CASE = CASES[st.sidebar.selectbox("Case", list(CASES))]
     statements = CASE["statements"]
     truth = CASE["ground_truth"]
     st.subheader(CASE["title"])
@@ -66,7 +71,7 @@ def highlight(fact, bad):
             f"{html.escape(sent[a:b])}</mark>" + html.escape(sent[b:]))
 
 
-tab1, tab2, tab3 = st.tabs(["Findings", "Extracted facts", "Evaluation"])
+tab1, tab2, tab3, tab4 = st.tabs(["Findings", "Timeline", "Extracted facts", "Evaluation"])
 
 with tab1:
     c = st.columns(4)
@@ -98,12 +103,36 @@ with tab1:
         "findings.json", "application/json")
 
 with tab2:
+    bad = {(sid, f.key) for f in findings if f.key.startswith("time:")
+           for pair in f.pairs for sid in pair}
+    rows = [{"Witness": x.witness.split(" (")[0], "Event": x.label.replace("Time of ", ""),
+             "Time": pd.Timestamp("2000-01-01") + pd.Timedelta(minutes=x.value), "Clock": x.display,
+             "Disagrees": "yes" if (x.stmt_id, x.key) in bad else "no"}
+            for x in facts if x.key.startswith("time:")]
+    if not rows:
+        st.info("No timed events found. Add times such as 'The alarm went off at 9:45 pm.'")
+    else:
+        tl = pd.DataFrame(rows)
+        base = alt.Chart(tl).encode(
+            x=alt.X("Time:T", title="Clock time", axis=alt.Axis(format="%H:%M")),
+            y=alt.Y("Witness:N", title=None))
+        pts = base.mark_point(filled=True, size=220, strokeWidth=3).encode(
+            color=alt.Color("Event:N"),
+            stroke=alt.Stroke("Disagrees:N", scale=alt.Scale(domain=["no", "yes"], range=["#ffffff", "#c0392b"]),
+                              legend=alt.Legend(title="Accounts disagree")),
+            tooltip=["Witness", "Event", "Clock", "Disagrees"])
+        st.altair_chart((base.mark_line(color="#cccccc").encode(detail="Witness:N") + pts).properties(height=220),
+                        width="stretch")
+        st.caption("Each row is one witness's version of events. Red-outlined dots are times that "
+                   "disagree with another witness beyond the tolerance.")
+
+with tab3:
     df = pd.DataFrame([{"Statement": f.stmt_id, "Witness": f.witness, "Fact": f.label,
                         "Value": f.display, "Source": f.source, "Original sentence": f.sentence}
                        for f in facts])
     st.dataframe(df, width="stretch", hide_index=True)
 
-with tab3:
+with tab4:
     if truth is None:
         st.info("Evaluation uses the sample case, where the contradictions were planted on purpose.")
     else:
