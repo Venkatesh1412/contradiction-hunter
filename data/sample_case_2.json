@@ -1,0 +1,14 @@
+{
+  "title": "Riverside Depot theft (fictional case)",
+  "statements": [
+    {"id": "S1", "witness": "Anita Rao (shift manager)",
+     "text": "The theft happened on 3 March. The alarm went off at 11:15 pm. I saw two men near the Back Lane carrying three boxes. They drove away in a blue van. The van left at 11:30 pm. Police arrived at 11:40 pm."},
+    {"id": "S2", "witness": "Dev Patel (delivery driver)",
+     "text": "The theft happened on 3 March. The alarm started at 11:17 pm. I saw four men at the Side Door carrying three boxes. The men used a blue van. The van left before the police arrived."},
+    {"id": "S3", "witness": "Sana Iqbal (camera operator)",
+     "text": "The theft happened on 3 March. The alarm went off at 11:16 pm. The camera shows 2 men near the Back Lane carrying 3 boxes. The vehicle was a red van. Police arrived at 11:25 pm. The van left at 11:45 pm."}
+  ],
+  "ground_truth": ["count:intruders", "loc:intruders", "attr:van_color",
+                   "order:police_arrival~van_left", "time:police_arrival", "time:van_left"],
+  "notes": "Decoys: alarm 11:15-11:17, 'three' vs '3' boxes, same date in all accounts."
+}
