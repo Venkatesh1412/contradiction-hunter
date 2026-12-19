@@ -1,0 +1,14 @@
+{
+  "title": "Harbor Street Warehouse break-in (fictional case)",
+  "statements": [
+    {"id": "S1", "witness": "Meera Nair (night guard)",
+     "text": "I started my shift at 9:00 pm. The break-in happened on 14 November. The power cut hit the whole compound at 9:40 pm. The alarm went off at 9:45 pm. I saw three men near Gate 3 carrying two crates. They loaded the crates into a white van. I heard four shots near the Loading Bay. The van left at 10:05 pm. Police arrived at 10:30 pm."},
+    {"id": "S2", "witness": "Rohan Das (neighbour)",
+     "text": "I was at home that night. The break-in happened on 14 November. The alarm began at 9:42 pm. The power cut came after the alarm. I saw 3 men leave in a black van. I heard two shots near the Loading Bay. The van left at 10:05 pm. Police arrived at around 10:32 pm."},
+    {"id": "S3", "witness": "Imran Khan (site supervisor)",
+     "text": "I reviewed the camera logs afterwards. The break-in happened on 15 November. The power cut started at 9:41 pm. The alarm went off at 9:44 pm. The camera shows 3 men near Gate 5 carrying five crates. The men used a white van. The van left at 10:06 pm. Police arrived at 10:55 pm."}
+  ],
+  "ground_truth": ["date:incident", "order:alarm~power_cut", "count:crates", "count:shots",
+                   "attr:van_color", "loc:intruders", "time:police_arrival"],
+  "notes": "Decoys that must NOT be flagged at the default tolerance: small time differences (alarm 9:42-9:45, power cut 9:40-9:41, van left 10:05-10:06) and '3 men' vs 'three men'."
+}
